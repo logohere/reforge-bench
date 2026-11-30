@@ -75,10 +75,14 @@ try {
     $button.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
     $target = Wait-Until 'embedded hardware page' {
         try {
-            @(Invoke-RestMethod "http://127.0.0.1:$port/json/list" -TimeoutSec 2) |
+            $targets = Invoke-RestMethod "http://127.0.0.1:$port/json/list" -TimeoutSec 2
+            $targets |
                 Where-Object { $_.type -eq 'page' -and $_.url.StartsWith('https://reforge.localhost/hardware/') } |
                 Select-Object -First 1
-        } catch { $null }
+        } catch {
+            $script:DebuggerError = $_.Exception.Message
+            $null
+        }
     }
     $timeout = [Threading.CancellationTokenSource]::new(10000)
     try { $socket.ConnectAsync([Uri]$target.webSocketDebuggerUrl, $timeout.Token).GetAwaiter().GetResult() }
@@ -103,7 +107,8 @@ try {
         throw 'WebView2 local storage failed'
     }
     Write-Output 'Packaged Windows app: native command, embedded 2D/3D views, local API and storage passed.'
- } catch {
+} catch {
+    if ($script:DebuggerError) { Write-Output "WebView2 debugger: $script:DebuggerError" }
     if ($window) {
         $all = $window.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
         for ($i = 0; $i -lt [Math]::Min($all.Count, 100); $i++) {
