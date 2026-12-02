@@ -54,6 +54,7 @@ $listener.Start()
 $port = $listener.LocalEndpoint.Port
 $listener.Stop()
 $socket = [Net.WebSockets.ClientWebSocket]::new()
+$socket.Options.Proxy = $null
 $process = $null
 try {
     $env:LOCALAPPDATA = $sandbox
@@ -75,7 +76,7 @@ try {
     $button.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
     $target = Wait-Until 'embedded hardware page' {
         try {
-            $targets = Invoke-RestMethod "http://127.0.0.1:$port/json/list" -TimeoutSec 2
+            $targets = Invoke-RestMethod "http://127.0.0.1:$port/json/list" -NoProxy -TimeoutSec 5
             $targets |
                 Where-Object { $_.type -eq 'page' -and $_.url.StartsWith('https://reforge.localhost/hardware/') } |
                 Select-Object -First 1
@@ -109,6 +110,8 @@ try {
     Write-Output 'Packaged Windows app: native command, embedded 2D/3D views, local API and storage passed.'
 } catch {
     if ($script:DebuggerError) { Write-Output "WebView2 debugger: $script:DebuggerError" }
+    $listening = @(Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue).Count -gt 0
+    Write-Output "WebView2 debugger listening: $listening"
     if ($window) {
         $all = $window.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
         for ($i = 0; $i -lt [Math]::Min($all.Count, 100); $i++) {
