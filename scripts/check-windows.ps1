@@ -59,7 +59,7 @@ $process = $null
 try {
     $env:LOCALAPPDATA = $sandbox
     $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = "--remote-debugging-port=$port"
-    $process = Start-Process $binary -ArgumentList '--hardware' -WorkingDirectory $sandbox -PassThru -RedirectStandardOutput "$sandbox/stdout.txt" -RedirectStandardError "$sandbox/stderr.txt"
+    $process = Start-Process $binary -ArgumentList '--hardware' -WorkingDirectory $sandbox -Environment @{LOCALAPPDATA=$sandbox; WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS="--remote-debugging-port=$port"} -PassThru -RedirectStandardOutput "$sandbox/stdout.txt" -RedirectStandardError "$sandbox/stderr.txt"
     $window = Wait-Until 'native window' {
         $process.Refresh()
         if ($process.HasExited) { throw "Desktop exited with code $($process.ExitCode)" }
@@ -112,6 +112,8 @@ try {
     if ($script:DebuggerError) { Write-Output "WebView2 debugger: $script:DebuggerError" }
     $listening = @(Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue).Count -gt 0
     Write-Output "WebView2 debugger listening: $listening"
+    $debugFlag = @(Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe'" | Where-Object { $_.CommandLine -match "--remote-debugging-port=$port(?: |$)" }).Count -gt 0
+    Write-Output "WebView2 received debugger flag: $debugFlag"
     if ($window) {
         $all = $window.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
         for ($i = 0; $i -lt [Math]::Min($all.Count, 100); $i++) {
