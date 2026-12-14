@@ -56,10 +56,10 @@ See [Windows build details](docs/desktop.md#windows) for prerequisites and limit
 | --- | --- |
 | Apple silicon macOS | Native build, tests and rendered UI checked |
 | Intel macOS | Desktop compile-checked, including developer features; execution not yet verified |
-| Windows x64 | Cross-compile checked; native hosted build and rendered UI checks pending |
+| Windows x64 | Native MSVC build, tests and packaging checked; developer UI smoke runs in CI |
 
-CI defines macOS architecture jobs and a Windows x64 build/package/smoke job. Hosted execution remains unverified;
-the table describes local checks, not CI results. The macOS
+CI runs build, test, lint and packaging checks on all three targets. Windows
+developer builds also run an embedded-view smoke check. The macOS
 bundle declares macOS 13 as its minimum; execution on that minimum is not yet
 qualified.
 

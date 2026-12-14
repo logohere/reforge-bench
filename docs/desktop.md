@@ -73,7 +73,8 @@ running an unsigned app. Code signing, clean-machine runtime qualification and
 an approved release remain separate distribution gates. CI uses Windows Server
 2025 x64; it does not qualify every Windows version or hardware adapter.
 
-The Windows smoke check launches the packaged app outside the checkout, invokes
+CI packages both the normal application and an opt-in developer build. The
+Windows smoke check launches the developer package outside the checkout, invokes
 the native hardware command through UI Automation, checks 2D/3D resources and the
 in-process API, and captures embedded-view screenshots. Its temporary WebView2
 debugging port is test-only; normal builds do not start a debug endpoint.
