@@ -278,6 +278,15 @@ pub fn attach(app: App<State>, port: u16) -> App<State> {
                 #[cfg(target_os = "windows")]
                 let builder =
                     WebViewBuilder::new_with_web_context(&mut context).with_https_scheme(true);
+                #[cfg(target_os = "windows")]
+                let builder = if inspector_enabled {
+                    match std::env::var("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS") {
+                        Ok(arguments) => builder.with_additional_browser_args(arguments),
+                        Err(_) => builder,
+                    }
+                } else {
+                    builder
+                };
                 builder
                     .with_custom_protocol("reforge".into(), |_id, request| {
                         let path = request
